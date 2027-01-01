@@ -103,6 +103,8 @@ jobs:
           cp sw.js public/sw.js
           cp logo.png public/logo.png
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
