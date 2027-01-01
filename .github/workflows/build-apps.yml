@@ -139,10 +139,11 @@ jobs:
           RELEASE_ID=$(echo "$RELEASE" | jq -r '.id')
           UPLOAD_URL="https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/$RELEASE_ID/assets"
           for FILE in release-assets/windows/*.exe release-assets/android/*.apk; do
+            ASSET_NAME=$(basename "$FILE" | jq -sRr @uri)
             curl --fail-with-body --location --request POST \
               --header "Authorization: Bearer $GH_TOKEN" \
               --header "Accept: application/vnd.github+json" \
               --header "Content-Type: application/octet-stream" \
               --data-binary "@$FILE" \
-              "$UPLOAD_URL?name=$(basename "$FILE")"
+              "$UPLOAD_URL?name=$ASSET_NAME"
           done
