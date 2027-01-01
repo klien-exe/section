@@ -16,3 +16,6 @@ When the run completes, download:
 - Android output is a debug-signed APK for testing, not a Play Store release.
 - The build does not require Python or locally installed Android Studio.
 - The original sheet-metal app source is kept intact in `index.html`.
+
+
+Build workflow configuration was refreshed to check out the `main` branch explicitly and avoid requiring a lockfile for npm caching.
