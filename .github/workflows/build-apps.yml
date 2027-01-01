@@ -132,6 +132,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v1.0.${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" release-assets/windows/*.exe release-assets/android/*.apk \
-            --title "Sectio $TAG" \
-            --notes "Official Sectio downloads. Windows installer (.exe) and Android APK are attached below."
+          RELEASE=$(gh api --method POST "repos/${GITHUB_REPOSITORY}/releases" \
+            -f tag_name="$TAG" \
+            -f name="Sectio $TAG" \
+            -f body="Official Sectio downloads. Windows installer (.exe) and Android APK are attached below.")
+          UPLOAD_URL=$(echo "$RELEASE" | jq -r '.upload_url' | sed 's/{?name,label}//')
+          for FILE in release-assets/windows/*.exe release-assets/android/*.apk; do
+            curl --fail-with-body --location --request POST \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              --header "Accept: application/vnd.github+json" \
+              --header "Content-Type: application/octet-stream" \
+              --data-binary "@$FILE" \
+              "$UPLOAD_URL?name=$(basename "$FILE")"
+          done
