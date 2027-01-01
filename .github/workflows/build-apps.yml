@@ -1,4 +1,4 @@
-name: Build Sectio for Windows and Android
+name: Build and publish Sectio
 
 on:
   push:
@@ -7,14 +7,14 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 jobs:
   windows:
     name: Windows installer
     runs-on: windows-latest
     steps:
-      # This repository uses Git SHA-256 object IDs. actions/checkout currently
-      # initializes a SHA-1 repository, so download the source archive instead.
       - name: Download repository source
         shell: pwsh
         run: |
@@ -63,12 +63,11 @@ jobs:
         run: npm install
       - name: Prepare Android web assets
         run: |
-          mkdir -p www/icons
+          mkdir -p www
           cp index.html www/index.html
           cp manifest.webmanifest www/manifest.webmanifest
           cp sw.js www/sw.js
-          cp icon-192.png www/icons/icon-192.png
-          cp icon-512.png www/icons/icon-512.png
+          cp logo.png www/logo.png
       - name: Prepare Android project
         run: |
           npx cap add android
@@ -83,3 +82,30 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    name: Publish web app to GitHub Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download repository source
+        run: |
+          curl --fail --location "https://github.com/${{ github.repository }}/archive/refs/heads/${{ github.ref_name }}.zip" --output source.zip
+          unzip -q source.zip -d source
+          cp -a source/*/. .
+      - name: Prepare website
+        run: |
+          mkdir -p public
+          cp index.html public/index.html
+          cp manifest.webmanifest public/manifest.webmanifest
+          cp sw.js public/sw.js
+          cp logo.png public/logo.png
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

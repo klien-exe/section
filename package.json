@@ -21,26 +21,17 @@
   "build": {
     "appId": "com.dazzle.sectio",
     "productName": "Sectio",
-    "directories": {
-      "output": "dist"
-    },
+    "directories": { "output": "dist" },
     "files": [
       "electron/**/*",
       "index.html",
       "manifest.webmanifest",
       "sw.js",
-      "icons/**/*",
+      "logo.png",
       "package.json"
     ],
     "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
+      "target": [{ "target": "nsis", "arch": ["x64"] }]
     },
     "nsis": {
       "oneClick": false,

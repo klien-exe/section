@@ -8,6 +8,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 650,
     title: 'Sectio',
+    icon: path.join(__dirname, '..', 'logo.png'),
     autoHideMenuBar: true,
     backgroundColor: '#ffffff',
     webPreferences: {
