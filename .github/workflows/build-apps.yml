@@ -2,7 +2,7 @@ name: Build Sectio for Windows and Android
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,10 +13,16 @@ jobs:
     name: Windows installer
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+      # This repository uses Git SHA-256 object IDs. actions/checkout currently
+      # initializes a SHA-1 repository, so download the source archive instead.
+      - name: Download repository source
+        shell: pwsh
+        run: |
+          $archive = "https://github.com/${{ github.repository }}/archive/refs/heads/${{ github.ref_name }}.zip"
+          Invoke-WebRequest -Uri $archive -OutFile source.zip
+          Expand-Archive -Path source.zip -DestinationPath source -Force
+          $root = Get-ChildItem source -Directory | Select-Object -First 1
+          Copy-Item -Path "$($root.FullName)/*" -Destination . -Recurse -Force
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -36,7 +42,11 @@ jobs:
     name: Android APK
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Download repository source
+        run: |
+          curl --fail --location "https://github.com/${{ github.repository }}/archive/refs/heads/${{ github.ref_name }}.zip" --output source.zip
+          unzip -q source.zip -d source
+          cp -a source/*/. .
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -49,10 +59,12 @@ jobs:
         run: npm install
       - name: Prepare Android web assets
         run: |
-          mkdir -p www
+          mkdir -p www/icons
           cp index.html www/index.html
           cp manifest.webmanifest www/manifest.webmanifest
           cp sw.js www/sw.js
+          cp icon-192.png www/icons/icon-192.png
+          cp icon-512.png www/icons/icon-512.png
       - name: Prepare Android project
         run: |
           npx cap add android
