@@ -2,7 +2,7 @@
 
 Sectio is a sheet-metal flat-pattern design tool. The existing application is maintained in the root `index.html`; the desktop and Android builds package that same application.
 
-## Build installers
+## Download Sectio\n\n**Get the latest Windows installer (.exe) and Android APK from [GitHub Releases](https://github.com/klien-exe/section/releases/latest).**\n\nThe installers are published directly on the repository Releases page after each successful build.\n\n## Build installers
 
 GitHub Actions builds the Windows installer and Android APK automatically on pushes to the default branch, or manually from **Actions → Build Sectio for Windows and Android → Run workflow**.
 
