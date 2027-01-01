@@ -1,0 +1,9 @@
+{
+  "appId": "com.dazzle.sectio",
+  "appName": "Sectio",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
