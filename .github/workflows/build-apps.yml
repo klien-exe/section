@@ -17,7 +17,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - name: Install dependencies
         run: npm install
       - name: Build Windows installer
@@ -46,6 +45,12 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: Install dependencies
         run: npm install
+      - name: Prepare Android web assets
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          cp manifest.webmanifest www/manifest.webmanifest
+          cp sw.js www/sw.js
       - name: Prepare Android project
         run: |
           npx cap add android
