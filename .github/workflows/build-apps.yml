@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -111,3 +111,27 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  release:
+    name: Publish downloadable installers under Releases
+    runs-on: ubuntu-latest
+    needs: [windows, android]
+    steps:
+      - name: Download Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: Sectio-Windows-Installer
+          path: release-assets/windows
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: Sectio-Android-APK
+          path: release-assets/android
+      - name: Create GitHub Release with installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" release-assets/windows/*.exe release-assets/android/*.apk \
+            --title "Sectio $TAG" \
+            --notes "Official Sectio downloads. Windows installer (.exe) and Android APK are attached below."
